@@ -380,9 +380,10 @@ def iterfieldconvert(source, converters, failonerror, errorvalue, where,
 
     # define a function to transform a row
     if pass_row:
-        def transform_row(_row):
-            return tuple(transform_value(i, v, _row)
-                         for i, v in enumerate(_row))
+        # conversion can access other values from the same row
+        table12 = etl.convert(table1, 'baz',
+                              lambda v, row: v * float(row.bar),
+                              pass_row=True)
     else:
         def transform_row(_row):
             return tuple(transform_value(i, v)
